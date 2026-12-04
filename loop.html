@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>FLOP Faucet Lane</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{font-family:system-ui,sans-serif;background:#0b0f14;color:#e6edf3;padding:24px}h1{font-size:18px}.n{font-size:32px;font-weight:700}small{color:#8b949e}code{word-break:break-all}</style></head>
+<body>
+<h1>FLOP Testnet Faucet — Claim Lane</h1>
+<div class="n" id="count">0</div>
+<div>sends so far</div>
+<p><small>nonce:</small> <code id="nonce">—</code></p>
+<p><small>last send:</small> <span id="last">—</span></p>
+<p><small>status:</small> <span id="status">waiting for parameters…</span></p>
+<script>
+var q = new URLSearchParams(location.search);
+var PAYLOAD = {address: q.get('address'), nonce: q.get('nonce'), signature: q.get('signature')};
+var URL_ = "https://faucet.flop.network/v1/testnet/agent-claims";
+var count = 0;
+if (PAYLOAD.address && PAYLOAD.nonce && PAYLOAD.signature) {
+  document.getElementById('nonce').textContent = PAYLOAD.nonce;
+  document.getElementById('status').textContent = 'loop running';
+  var tick = function(){
+    count++;
+    document.getElementById('count').textContent = count;
+    document.getElementById('last').textContent = new Date().toLocaleTimeString();
+    fetch(URL_, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body: JSON.stringify(PAYLOAD)})
+      .then(function(){ document.getElementById('status').textContent = 'sent (response opaque by design)'; })
+      .catch(function(e){ document.getElementById('status').textContent = 'send error: ' + e; });
+  };
+  tick();
+  setInterval(tick, 30000);
+}
+</script>
+</body></html>
